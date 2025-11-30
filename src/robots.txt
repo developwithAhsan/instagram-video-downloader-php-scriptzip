@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /core/
+
+Sitemap: https://videosave.app/sitemap.xml
