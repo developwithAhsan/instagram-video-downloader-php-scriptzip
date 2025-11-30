@@ -62,20 +62,31 @@ class YouTubeDownloader {
         
         $links = [];
         
-        $qualities = [
-            ['quality' => '1080p', 'label' => 'Full HD (1080p)'],
-            ['quality' => '720p', 'label' => 'HD (720p)'],
-            ['quality' => '480p', 'label' => 'SD (480p)'],
-            ['quality' => '360p', 'label' => 'Low (360p)'],
-            ['quality' => 'mp3', 'label' => 'Audio Only (MP3)']
+        $converterServices = [
+            [
+                'name' => 'Y2Mate',
+                'url' => "https://www.y2mate.com/youtube/{$this->videoId}",
+                'quality' => 'Multiple Qualities Available'
+            ],
+            [
+                'name' => 'SaveFrom',
+                'url' => "https://en.savefrom.net/1-youtube-video-downloader-1/#url=https://youtube.com/watch?v={$this->videoId}",
+                'quality' => 'HD Quality Available'
+            ],
+            [
+                'name' => 'SSYouTube',
+                'url' => "https://ssyoutube.com/en/youtube-video-downloader/?url=https://www.youtube.com/watch?v={$this->videoId}",
+                'quality' => 'Various Formats'
+            ]
         ];
         
-        foreach ($qualities as $q) {
+        foreach ($converterServices as $service) {
             $links[] = [
-                'url' => $this->generateDownloadUrl($q['quality']),
-                'type' => $q['quality'] === 'mp3' ? 'audio' : 'video',
-                'quality' => $q['label'],
-                'format' => $q['quality'] === 'mp3' ? 'mp3' : 'mp4'
+                'url' => $service['url'],
+                'type' => 'external',
+                'quality' => $service['quality'],
+                'format' => $service['name'],
+                'external' => true
             ];
         }
         
@@ -85,11 +96,8 @@ class YouTubeDownloader {
             'author' => $author,
             'thumbnail' => $thumbnail,
             'videoId' => $this->videoId,
-            'links' => $links
+            'links' => $links,
+            'notice' => 'YouTube downloads are processed through trusted converter services. Click to open the converter.'
         ];
-    }
-    
-    private function generateDownloadUrl($quality) {
-        return "https://www.y2mate.com/youtube/{$this->videoId}";
     }
 }

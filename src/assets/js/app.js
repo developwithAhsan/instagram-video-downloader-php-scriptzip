@@ -121,6 +121,10 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
         `;
         
+        if (data.notice) {
+            headerHtml += `<div style="background: rgba(102, 126, 234, 0.1); padding: 12px 16px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; color: var(--text-secondary);">${escapeHtml(data.notice)}</div>`;
+        }
+        
         let optionsHtml = '<div class="download-options">';
         
         if (data.links && data.links.length > 0) {
@@ -128,28 +132,28 @@ document.addEventListener('DOMContentLoaded', function() {
                 const quality = link.quality || 'HD';
                 const format = link.format || 'mp4';
                 const type = link.type || 'video';
+                const isExternal = link.external === true;
                 
-                let downloadUrl = link.url;
-                if (platformClass === 'youtube' && link.url.includes('y2mate')) {
-                    downloadUrl = link.url;
+                if (isExternal) {
                     optionsHtml += `
                         <div class="download-option">
                             <div>
-                                <div class="quality">${escapeHtml(quality)}</div>
-                                <div class="format">${format.toUpperCase()} ${type}</div>
+                                <div class="quality">${escapeHtml(format)}</div>
+                                <div class="format">${escapeHtml(quality)}</div>
                             </div>
-                            <a href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener">Open</a>
+                            <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">Open</a>
                         </div>
                     `;
                 } else {
-                    const proxyUrl = '/api/proxy.php?url=' + btoa(link.url) + '&filename=' + encodeURIComponent(`${title.substring(0, 50)}.${format}`);
+                    const safeFilename = (title || 'video').substring(0, 50).replace(/[^a-zA-Z0-9 ]/g, '') + '.' + format;
+                    const proxyUrl = '/api/proxy.php?url=' + btoa(link.url) + '&filename=' + encodeURIComponent(safeFilename);
                     optionsHtml += `
                         <div class="download-option">
                             <div>
                                 <div class="quality">${escapeHtml(quality)}</div>
                                 <div class="format">${format.toUpperCase()} ${type}</div>
                             </div>
-                            <a href="${proxyUrl}" download>Download</a>
+                            <a href="${proxyUrl}" download="${escapeHtml(safeFilename)}">Download</a>
                         </div>
                     `;
                 }
